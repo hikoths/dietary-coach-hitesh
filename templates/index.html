@@ -1,8 +1,75 @@
-<h1>Your {{ goal }} Plan</h1>
-<ul>
-    <li><strong>Breakfast:</strong> {{ plan.Breakfast }}</li>
-    <li><strong>Lunch:</strong> {{ plan.Lunch }}</li>
-    <li><strong>Dinner:</strong> {{ plan.Dinner }}</li>
-    <li><strong>Snack:</strong> {{ plan.Snack }}</li>
-</ul>
-<a href="/">Go Back</a>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dietary Coach Hitesh</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --p: #6c5ce7; --bg: #f4f7f6; }
+        body { font-family: sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+        button { background: var(--p); color: white; border: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1 id="welcome">Welcome, Hitesh</h1>
+
+    <div class="card">
+        <h3>🎯 Goal: <span id="goal-display">10,000</span> Steps</h3>
+        <form action="/plan" method="POST">
+            <select name="goal">
+                <option value="Weight Loss">Weight Loss</option>
+                <option value="Muscle Gain">Muscle Gain</option>
+                <option value="Mediterranean">Mediterranean</option>
+                <option value="Vegan">Vegan</option>
+            </select>
+            <button type="submit">View My Plan</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>📈 Weight Progress</h3>
+        <input type="number" id="w-input" step="0.1" placeholder="Current kg">
+        <button onclick="logWeight()">Log Weight</button>
+        <div style="height:150px"><canvas id="wChart"></canvas></div>
+    </div>
+
+    <div class="card">
+        <h3>⚙️ Settings</h3>
+        <input type="text" id="name-in" placeholder="Update Name">
+        <input type="number" id="goal-in" placeholder="Update Step Goal">
+        <button onclick="saveSet()" style="background:#636e72">Save Settings</button>
+    </div>
+
+    <script>
+        let wData = JSON.parse(localStorage.getItem('w_hist')) || [];
+        let chart;
+
+        function saveSet() {
+            localStorage.setItem('u_name', document.getElementById('name-in').value);
+            localStorage.setItem('s_goal', document.getElementById('goal-in').value);
+            location.reload();
+        }
+
+        function logWeight() {
+            const val = document.getElementById('w-input').value;
+            if(!val) return;
+            wData.push({date: new Date().toLocaleDateString(), value: parseFloat(val)});
+            localStorage.setItem('w_hist', JSON.stringify(wData));
+            location.reload();
+        }
+
+        window.onload = function() {
+            document.getElementById('welcome').innerText = "Welcome, " + (localStorage.getItem('u_name') || "Hitesh");
+            document.getElementById('goal-display').innerText = localStorage.getItem('s_goal') || "10,000";
+            const ctx = document.getElementById('wChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: wData.map(d => d.date), datasets: [{ label: 'kg', data: wData.map(d => d.value), borderColor: '#6c5ce7' }] },
+                options: { maintainAspectRatio: false }
+            });
+        };
+    </script>
+</body>
+</html>
